@@ -1,7 +1,7 @@
 /* eslint-env mocha */
 const assert = require('assert')
 
-for (const version of ['26.2', '26.3']) {
+for (const version of ['26.2', '26.3', '26.4', '26.4.1']) {
   const { decode, idOf, text, float } = require('./util/wire')(version)
   const read = (name, bytes) => decode('SlotComponent', [idOf('SlotComponentType', name), ...bytes]).data
 
