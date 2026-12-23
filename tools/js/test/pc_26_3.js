@@ -1,14 +1,7 @@
 /* eslint-env mocha */
 const assert = require('assert')
+const { mappingWith } = require('./util/wire')
 const load = file => require(`../../../data/pc/26.3/${file}.json`)
-const mappingWith = (node, name) => {
-  if (Array.isArray(node) && node[0] === 'mapper' && Object.values(node[1].mappings).includes(name)) return node[1].mappings
-  if (!node || typeof node !== 'object') return undefined
-  for (const child of Object.values(node)) {
-    const found = mappingWith(child, name)
-    if (found) return found
-  }
-}
 
 describe('pc 26.3', () => {
   it('numbers sounds from 0', () => {
@@ -34,6 +27,11 @@ describe('pc 26.3', () => {
     assert.strictEqual(materials.leaves[id('shears')], 15)
     assert.strictEqual(materials.wool[id('shears')], 5)
   })
+  it('gives shears their speed on the shears materials', () => {
+    const shears = load('items').find(item => item.name === 'shears').id
+    const speeds = ['extreme', 'major', 'minor'].map(name => load('materials')[`shears_${name}_breaking_speed`][shears])
+    assert.deepStrictEqual(speeds, [15, 5, 2])
+  })
   it('starts the 26.3 features at 26.3', () => {
     const features = require('../../../data/pc/common/features.json')
     for (const name of ['playerActionHasChangeDestroyDirection', 'swingUsesPunchPacket', 'teleportConfirmHasPosition', 'animateWithoutSwings']) {
@@ -43,39 +41,12 @@ describe('pc 26.3', () => {
   })
 })
 
-const { ProtoDef } = require('protodef')
-
-const holder = function (buffer, offset, { baseName, otherwise }, root) {
-  const id = this.read(buffer, offset, 'varint', root)
-  if (id.value) return { value: { [baseName]: id.value - 1 }, size: id.size }
-  const inline = this.read(buffer, offset + id.size, otherwise.type, root)
-  return { value: { [otherwise.name]: inline.value }, size: id.size + inline.size }
-}
-const unused = [() => { throw new Error('unexpected type') }, () => {}, () => 0]
-
-const decoder = () => {
-  const { types, play } = load('protocol')
-  const proto = new ProtoDef(false)
-  for (const [name, type] of Object.entries(types)) {
-    if (type === 'native' && !proto.types[name]) proto.addType(name, unused)
-  }
-  proto.addType('registryEntryHolder', [holder, () => {}, () => 0])
-  proto.addType('anonymousNbt', [() => ({ value: 'nbt', size: 1 }), () => {}, () => 1])
-  proto.addTypes(types)
-  proto.addTypes(play.toServer.types)
-  return proto
-}
-const text = string => [string.length, ...Buffer.from(string)]
-const float = number => [...new Uint8Array(new Float32Array([number]).buffer)].reverse()
-const idOf = (type, name) => Number(Object.entries(mappingWith(load('protocol').types[type], name)).find(([, value]) => value === name)[0])
-const decode = (type, bytes) => {
-  const buffer = Buffer.from(bytes)
-  const { value, size } = decoder().read(buffer, 0, type, {})
-  assert.strictEqual(size, buffer.length)
-  return value
-}
+const { decode, idOf, text, float } = require('./util/wire')('26.3')
 
 describe('pc 26.3 wire format', () => {
+  it('reads entity_look with onGround first', () => {
+    assert.deepStrictEqual(decode('packet_entity_look', [7, 1, 64, 32], 'toClient'), { entityId: 7, onGround: true, yaw: 64, pitch: 32 })
+  })
   it('reads geyser_plume without an impulse', () => {
     assert.strictEqual(decode('Particle', [idOf('Particle', 'geyser_plume'), 0, 0, 0, 3]).data.waterBlocks, 3)
   })
