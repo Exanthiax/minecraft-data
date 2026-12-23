@@ -24,6 +24,14 @@
     ]
   },
   {
+    "name": "animateWithoutSwings",
+    "description": "the animation packet (ClientboundAnimatePacket) keeps only wake up (0), critical hit (1) and magic critical hit (2); arm swings come in the swing_animation packet",
+    "versions": [
+      "26.3",
+      "latest"
+    ]
+  },
+  {
     "name": "anvilNameLengthIsFifty",
     "description": "the maximum custom name length in an anvil is 50 characters instead of 35",
     "versions": [
@@ -1469,14 +1477,6 @@
           "1.12_major"
         ]
       }
-    ]
-  },
-  {
-    "name": "animateWithoutSwings",
-    "description": "the animation packet (ClientboundAnimatePacket) keeps only wake up (0), critical hit (1) and magic critical hit (2); arm swings come in the swing_animation packet",
-    "versions": [
-      "26.3",
-      "latest"
     ]
   }
 ]

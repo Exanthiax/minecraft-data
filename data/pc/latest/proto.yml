@@ -390,13 +390,13 @@
             value: varint
          if block_transformer: varint
          if compostable:
-            layers: ContextProviderHolder
+            layers: ResolvableInt
          if cooking_fuel:
-            burnTime: ContextProviderHolder
-            speedMultiplier: ContextProviderHolder
+            burnTime: ResolvableInt
+            speedMultiplier: ResolvableFloat
          if brewing_fuel:
-            uses: ContextProviderHolder
-            speedMultiplier: ContextProviderHolder
+            uses: ResolvableInt
+            speedMultiplier: ResolvableFloat
          if provides_pottery_pattern: varint
          if stored_enchantments:
             enchantments: []varint
@@ -533,12 +533,12 @@
          if shulker/color: DyeColor
          if sign_text_front:
             messages: ["array", { "count": 4, "type": "anonymousNbt" }]
-            filteredMessages: ["array", { "count": 4, "type": "anonymousNbt" }]
+            filteredMessages?: ["array", { "count": 4, "type": "anonymousNbt" }]
             color: varint
             hasGlowingText: bool
          if sign_text_back:
             messages: ["array", { "count": 4, "type": "anonymousNbt" }]
-            filteredMessages: ["array", { "count": 4, "type": "anonymousNbt" }]
+            filteredMessages?: ["array", { "count": 4, "type": "anonymousNbt" }]
             color: varint
             hasGlowingText: bool
          if waxed: void
@@ -551,12 +551,17 @@
       "baseName": "soundId",
       "otherwise": { name: "data", type: "ItemSoundEvent" }
    }]
-   # 26.3 context_int_provider / context_float_provider references (e.g. minecraft:cooking/time_boats):
-   # a registry holder whose "inline" (id 0) form is the provider's resource key. Seen on the wire from a vanilla 26.3 server.
-   ContextProviderHolder: ["registryEntryHolder", {
-      "baseName": "id",
-      "otherwise": { name: "key", type: "string" }
-   }]
+   # MC: ResolvableInt, ResolvableFloat
+   ResolvableInt:
+      constant: bool
+      value: constant ?
+         if true: i32
+         if false: string
+   ResolvableFloat:
+      constant: bool
+      value: constant ?
+         if true: f32
+         if false: string
 
    ItemFireworkExplosion:
       shape: varint =>
@@ -635,14 +640,12 @@
          if clear_all_effects: void
          if teleport_randomly:
             diameter: f32
+            directionalParticles: bool
          if play_sound:
             sound: ItemSoundHolder
 
    ArmorTrimMaterial:
-      assetBase: string
-      overrideArmorAssets: []varint
-         key: string
-         value: string
+      paletteId: string
       description: anonymousNbt
 
    ArmorTrimPattern:
@@ -654,6 +657,7 @@
       soundEvent: ItemSoundHolder
       useDuration: f32
       range: f32
+      durabilityDamage: varint
       description: anonymousNbt
 
    JukeboxSongData:
@@ -1116,8 +1120,9 @@
       ## If you want to see all the serializers try regexp searching "StreamCodec.*Particle"
       data: type ?
          if block or block_marker or falling_dust or dust_pillar or block_crumble: varint
-         if geyser: i32
-         if geyser_base or geyser_poof or geyser_plume:
+         if geyser or geyser_plume:
+            waterBlocks: i32
+         if geyser_base or geyser_poof:
             waterBlocks: i32
             burstImpulseBase: f32
          if dust:
@@ -2133,7 +2138,7 @@
          - creative
          - adventure
          - spectator
-      previousGamemode: u8
+      previousGamemode: optvarint # 0 = none, otherwise the gamemode + 1
       isDebug: bool
       isFlat: bool
       death?: GlobalPos
@@ -2645,7 +2650,7 @@
       unsignedChatContent?: anonymousNbt
       filterType: varint
       filterTypeMask: filterType ?
-         if 2: i64[]varint
+         if 2: ByteArray
          default: void
       type: ChatTypesHolder
       networkName: anonymousNbt
@@ -3891,8 +3896,9 @@
       # last line's length as the side)
       isFrontText: bool
    # MC: ServerboundSpectatorActionPacket
+   # entityId is a raw varint: 0 = absent, otherwise the entity id + 1.
    packet_spectator_action:
-      entityId?: varint
+      entityId: optvarint
    # MC: ServerboundTeleportToEntityPacket
    packet_spectate:
       target: UUID

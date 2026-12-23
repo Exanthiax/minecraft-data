@@ -1106,7 +1106,7 @@
                   [
                     {
                       "name": "layers",
-                      "type": "ContextProviderHolder"
+                      "type": "ResolvableInt"
                     }
                   ]
                 ],
@@ -1115,11 +1115,11 @@
                   [
                     {
                       "name": "burnTime",
-                      "type": "ContextProviderHolder"
+                      "type": "ResolvableInt"
                     },
                     {
                       "name": "speedMultiplier",
-                      "type": "ContextProviderHolder"
+                      "type": "ResolvableFloat"
                     }
                   ]
                 ],
@@ -1128,11 +1128,11 @@
                   [
                     {
                       "name": "uses",
-                      "type": "ContextProviderHolder"
+                      "type": "ResolvableInt"
                     },
                     {
                       "name": "speedMultiplier",
-                      "type": "ContextProviderHolder"
+                      "type": "ResolvableFloat"
                     }
                   ]
                 ],
@@ -1732,11 +1732,14 @@
                     {
                       "name": "filteredMessages",
                       "type": [
-                        "array",
-                        {
-                          "count": 4,
-                          "type": "anonymousNbt"
-                        }
+                        "option",
+                        [
+                          "array",
+                          {
+                            "count": 4,
+                            "type": "anonymousNbt"
+                          }
+                        ]
                       ]
                     },
                     {
@@ -1765,11 +1768,14 @@
                     {
                       "name": "filteredMessages",
                       "type": [
-                        "array",
-                        {
-                          "count": 4,
-                          "type": "anonymousNbt"
-                        }
+                        "option",
+                        [
+                          "array",
+                          {
+                            "count": 4,
+                            "type": "anonymousNbt"
+                          }
+                        ]
                       ]
                     },
                     {
@@ -1816,15 +1822,49 @@
         }
       }
     ],
-    "ContextProviderHolder": [
-      "registryEntryHolder",
-      {
-        "baseName": "id",
-        "otherwise": {
-          "name": "key",
-          "type": "string"
+    "ResolvableInt": [
+      "container",
+      [
+        {
+          "name": "constant",
+          "type": "bool"
+        },
+        {
+          "name": "value",
+          "type": [
+            "switch",
+            {
+              "compareTo": "constant",
+              "fields": {
+                "true": "i32",
+                "false": "string"
+              }
+            }
+          ]
         }
-      }
+      ]
+    ],
+    "ResolvableFloat": [
+      "container",
+      [
+        {
+          "name": "constant",
+          "type": "bool"
+        },
+        {
+          "name": "value",
+          "type": [
+            "switch",
+            {
+              "compareTo": "constant",
+              "fields": {
+                "true": "f32",
+                "false": "string"
+              }
+            }
+          ]
+        }
+      ]
     ],
     "ItemFireworkExplosion": [
       "container",
@@ -2133,6 +2173,10 @@
                     {
                       "name": "diameter",
                       "type": "f32"
+                    },
+                    {
+                      "name": "directionalParticles",
+                      "type": "bool"
                     }
                   ]
                 ],
@@ -2155,30 +2199,8 @@
       "container",
       [
         {
-          "name": "assetBase",
+          "name": "paletteId",
           "type": "string"
-        },
-        {
-          "name": "overrideArmorAssets",
-          "type": [
-            "array",
-            {
-              "countType": "varint",
-              "type": [
-                "container",
-                [
-                  {
-                    "name": "key",
-                    "type": "string"
-                  },
-                  {
-                    "name": "value",
-                    "type": "string"
-                  }
-                ]
-              ]
-            }
-          ]
         },
         {
           "name": "description",
@@ -2217,6 +2239,10 @@
         {
           "name": "range",
           "type": "f32"
+        },
+        {
+          "name": "durabilityDamage",
+          "type": "varint"
         },
         {
           "name": "description",
@@ -3672,7 +3698,24 @@
                 "falling_dust": "varint",
                 "dust_pillar": "varint",
                 "block_crumble": "varint",
-                "geyser": "i32",
+                "geyser": [
+                  "container",
+                  [
+                    {
+                      "name": "waterBlocks",
+                      "type": "i32"
+                    }
+                  ]
+                ],
+                "geyser_plume": [
+                  "container",
+                  [
+                    {
+                      "name": "waterBlocks",
+                      "type": "i32"
+                    }
+                  ]
+                ],
                 "geyser_base": [
                   "container",
                   [
@@ -3687,19 +3730,6 @@
                   ]
                 ],
                 "geyser_poof": [
-                  "container",
-                  [
-                    {
-                      "name": "waterBlocks",
-                      "type": "i32"
-                    },
-                    {
-                      "name": "burstImpulseBase",
-                      "type": "f32"
-                    }
-                  ]
-                ],
-                "geyser_plume": [
                   "container",
                   [
                     {
@@ -6400,7 +6430,7 @@
             },
             {
               "name": "previousGamemode",
-              "type": "u8"
+              "type": "optvarint"
             },
             {
               "name": "isDebug",
@@ -8339,13 +8369,7 @@
                 {
                   "compareTo": "filterType",
                   "fields": {
-                    "2": [
-                      "array",
-                      {
-                        "countType": "varint",
-                        "type": "i64"
-                      }
-                    ]
+                    "2": "ByteArray"
                   },
                   "default": "void"
                 }
@@ -11985,10 +12009,7 @@
           [
             {
               "name": "entityId",
-              "type": [
-                "option",
-                "varint"
-              ]
+              "type": "optvarint"
             }
           ]
         ],
