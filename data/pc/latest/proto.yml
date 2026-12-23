@@ -1,4 +1,4 @@
-!version: 26.4
+!version: 26.4.1
 !StartDocs: true
 
 ^types:
@@ -3799,7 +3799,9 @@
       item: UntrustedSlot
    # MC: ServerboundSetGameRulePacket
    packet_set_game_rule:
-      entries: GameRule[]varint
+      entries: []varint
+         id: varint
+         value: string
    # MC: ServerboundSetJigsawBlockPacket
    packet_update_jigsaw_block:
       location: position
